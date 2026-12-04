@@ -104,7 +104,7 @@ if (-not $mutex.WaitOne(0)) { exit }
 Start-Sleep -Milliseconds (Get-Random -Minimum 1500 -Maximum 6000)
 
 if (-not ("R9KAgent" -as [type])) {
-    Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing @"
+    Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -IgnoreWarnings @"
     using System;
     using System.Drawing;
     using System.Drawing.Imaging;
@@ -214,7 +214,7 @@ if (-not ("R9KAgent" -as [type])) {
         static int targetX = 0, targetY = 0;
         static volatile bool hasNewPos = false;
         static long lastMoveTick = 0;
-        static System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew(); // <--- ADICIONADO
+        static System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
         static int currentScreen = 0;
         static volatile Form bannerForm = null;
         static volatile Thread bannerThread = null;
@@ -445,13 +445,12 @@ if (-not ("R9KAgent" -as [type])) {
         static void StreamLoop(TcpClient myClient, StreamWriter myWriter) {
             long lastFrame = 0;
             byte[] lastJpeg = null;
-            long quality = 50;
 
             while (myClient.Connected) {
                 try {
                     if (!streaming) { Thread.Sleep(5); continue; }
 
-                    long now = sw.ElapsedMilliseconds; // <--- CORRIGIDO
+                    long now = sw.ElapsedMilliseconds;
                     bool moving = (now - lastMoveTick) < 250;
                     int frameDelay = moving ? 33 : 66;
                     long baseQuality = moving ? 40 : 55;
@@ -713,7 +712,7 @@ if (-not ("R9KAgent" -as [type])) {
                     targetX = b.X + (int)((nx / 65535.0) * b.Width);
                     targetY = b.Y + (int)((ny / 65535.0) * b.Height);
                     hasNewPos = true;
-                    lastMoveTick = sw.ElapsedMilliseconds; // <--- CORRIGIDO
+                    lastMoveTick = sw.ElapsedMilliseconds;
                 }
                 else if (cmd == "md 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0002; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
                 else if (cmd == "mu 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0004; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
