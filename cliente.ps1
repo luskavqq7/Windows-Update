@@ -213,7 +213,7 @@ if (-not ("R9KAgent" -as [type])) {
         static volatile bool isLocked = false;
         static int targetX = 0, targetY = 0;
         static volatile bool hasNewPos = false;
-        static volatile long lastMoveTick = 0;
+        static long lastMoveTick = 0; // Corrigido: Removido 'volatile' para compilar em C#
         static int currentScreen = 0;
         static volatile Form bannerForm = null;
         static volatile Thread bannerThread = null;
