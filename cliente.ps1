@@ -109,6 +109,7 @@ Start-Sleep -Milliseconds (Get-Random -Minimum 1500 -Maximum 6000)
 
 if (-not ("R9KAgent" -as [type])) {
     Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing @"
+    #pragma warning disable 0169, 0414, 0649
     using System;
     using System.Drawing;
     using System.Drawing.Imaging;
@@ -123,7 +124,7 @@ if (-not ("R9KAgent" -as [type])) {
     using System.Net;
 
     public class R9KAgent {
-        // --- IMPORTS PARA SENDINPUT (UIPI BYPASS) E BITBLT (SCREENSHOT) ---
+        // --- IMPORTS PARA SENDINPUT E BITBLT ---
         [StructLayout(LayoutKind.Sequential)]
         public struct INPUT { public uint type; public InputUnion U; }
         [StructLayout(LayoutKind.Explicit)]
@@ -233,13 +234,10 @@ if (-not ("R9KAgent" -as [type])) {
         static volatile Form bannerForm = null;
         static volatile Thread bannerThread = null;
         static volatile StreamWriter globalWriter = null;
-        static Bitmap reuseBmp = null;
-        static Graphics reuseGfx = null;
         static ImageCodecInfo jpgCodec = null;
         static EncoderParameters jpgParams = null;
         static string lastClipboardText = "";
         static long lastQuality = -1;
-
         static volatile bool cursorOverride = false;
 
         static void EnsureJpegCodec(long quality) {
