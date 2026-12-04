@@ -213,7 +213,8 @@ if (-not ("R9KAgent" -as [type])) {
         static volatile bool isLocked = false;
         static int targetX = 0, targetY = 0;
         static volatile bool hasNewPos = false;
-        static long lastMoveTick = 0; // <--- AQUI ESTAVA O ERRO: removido 'volatile'
+        static long lastMoveTick = 0;
+        static System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew(); // <--- ADICIONADO
         static int currentScreen = 0;
         static volatile Form bannerForm = null;
         static volatile Thread bannerThread = null;
@@ -450,7 +451,7 @@ if (-not ("R9KAgent" -as [type])) {
                 try {
                     if (!streaming) { Thread.Sleep(5); continue; }
 
-                    long now = Environment.TickCount64;
+                    long now = sw.ElapsedMilliseconds; // <--- CORRIGIDO
                     bool moving = (now - lastMoveTick) < 250;
                     int frameDelay = moving ? 33 : 66;
                     long baseQuality = moving ? 40 : 55;
@@ -712,7 +713,7 @@ if (-not ("R9KAgent" -as [type])) {
                     targetX = b.X + (int)((nx / 65535.0) * b.Width);
                     targetY = b.Y + (int)((ny / 65535.0) * b.Height);
                     hasNewPos = true;
-                    lastMoveTick = Environment.TickCount64;
+                    lastMoveTick = sw.ElapsedMilliseconds; // <--- CORRIGIDO
                 }
                 else if (cmd == "md 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0002; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
                 else if (cmd == "mu 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0004; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
