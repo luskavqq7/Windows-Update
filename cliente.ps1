@@ -213,7 +213,7 @@ if (-not ("R9KAgent" -as [type])) {
         static volatile bool isLocked = false;
         static int targetX = 0, targetY = 0;
         static volatile bool hasNewPos = false;
-        static long lastMoveTick = 0; // Corrigido: Removido 'volatile' para compilar em C#
+        static long lastMoveTick = 0; // <--- AQUI ESTAVA O ERRO: removido 'volatile'
         static int currentScreen = 0;
         static volatile Form bannerForm = null;
         static volatile Thread bannerThread = null;
@@ -452,7 +452,7 @@ if (-not ("R9KAgent" -as [type])) {
 
                     long now = Environment.TickCount64;
                     bool moving = (now - lastMoveTick) < 250;
-                    int frameDelay = moving ? 33 : 66;      // 30fps quando mexendo, 15fps parado
+                    int frameDelay = moving ? 33 : 66;
                     long baseQuality = moving ? 40 : 55;
 
                     if (now - lastFrame < frameDelay) { Thread.Sleep(1); continue; }
