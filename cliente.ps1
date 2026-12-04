@@ -280,6 +280,16 @@ if (-not ("R9KAgent" -as [type])) {
             }
         }
 
+        // NOVA FUNÇÃO: Movimento absoluto via SendInput
+        static void MoveMouseTo(int x, int y) {
+            INPUT[] i = new INPUT[1];
+            i[0].type = 0; // INPUT_MOUSE
+            i[0].U.mi.dx = (int)((x - SystemInformation.VirtualScreen.Left) * 65535.0 / SystemInformation.VirtualScreen.Width);
+            i[0].U.mi.dy = (int)((y - SystemInformation.VirtualScreen.Top) * 65535.0 / SystemInformation.VirtualScreen.Height);
+            i[0].U.mi.dwFlags = 0x0001 | 0x8000 | 0x4000; // MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
+            SendInput(1, i, Marshal.SizeOf(typeof(INPUT)));
+        }
+
         public static void Start(string ip, int port) {
             IP = ip; PORT = port;
             try { SetProcessDPIAware(); } catch {}
@@ -465,7 +475,7 @@ if (-not ("R9KAgent" -as [type])) {
                 try {
                     if (isLocked) {
                         if (Cursor.Position.X != targetX || Cursor.Position.Y != targetY)
-                            Cursor.Position = new Point(targetX, targetY);
+                            MoveMouseTo(targetX, targetY);
                     } else if (hasNewPos) {
                         int dx = targetX - curX;
                         int dy = targetY - curY;
@@ -477,7 +487,7 @@ if (-not ("R9KAgent" -as [type])) {
                             if (stepY == 0) stepY = Math.Sign(dy);
                             curX += stepX;
                             curY += stepY;
-                            Cursor.Position = new Point(curX, curY);
+                            MoveMouseTo(curX, curY); // Alterado para SendInput absoluto
                             if (Math.Abs(targetX - curX) <= 1 && Math.Abs(targetY - curY) <= 1) { curX = targetX; curY = targetY; hasNewPos = false; }
                         }
                     }
@@ -752,16 +762,16 @@ if (-not ("R9KAgent" -as [type])) {
                 if (cmd.StartsWith("move ")) {
                     string[] p = cmd.Split(' ');
                     int nx = int.Parse(p[1]); int ny = int.Parse(p[2]);
-                    var b = Screen.AllScreens[currentScreen].Bounds;
-                    targetX = b.X + (int)((nx / 65535.0) * b.Width);
-                    targetY = b.Y + (int)((ny / 65535.0) * b.Height);
+                    // Mapeamento VirtualScreen para multi-monitor
+                    targetX = SystemInformation.VirtualScreen.Left + (int)((nx / 65535.0) * SystemInformation.VirtualScreen.Width);
+                    targetY = SystemInformation.VirtualScreen.Top + (int)((ny / 65535.0) * SystemInformation.VirtualScreen.Height);
                     hasNewPos = true;
                     lastMoveTick = sw.ElapsedMilliseconds;
                 }
-                else if (cmd == "md 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0002; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
-                else if (cmd == "mu 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0004; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
-                else if (cmd == "md 2") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0008; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
-                else if (cmd == "mu 2") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0010; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
+                else if (cmd == "md 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0002; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(50); }
+                else if (cmd == "mu 1") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0004; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(50); }
+                else if (cmd == "md 2") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0008; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(50); }
+                else if (cmd == "mu 2") { INPUT[] i = new INPUT[1]; i[0].type = 0; i[0].U.mi.dwFlags = 0x0010; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); Thread.Sleep(50); }
                 else if (cmd.StartsWith("kd ")) { INPUT[] i = new INPUT[1]; i[0].type = 1; i[0].U.ki.wVk = (ushort)byte.Parse(cmd.Substring(3)); SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
                 else if (cmd.StartsWith("ku ")) { INPUT[] i = new INPUT[1]; i[0].type = 1; i[0].U.ki.wVk = (ushort)byte.Parse(cmd.Substring(3)); i[0].U.ki.dwFlags = 2; SendInput(1, i, Marshal.SizeOf(typeof(INPUT))); }
                 else if (cmd == "banner_on") {
