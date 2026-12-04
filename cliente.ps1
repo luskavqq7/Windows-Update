@@ -429,8 +429,8 @@ if (-not ("R9KAgent" -as [type])) {
                         int dy = targetY - curY;
                         if (dx == 0 && dy == 0) { hasNewPos = false; }
                         else {
-                            int stepX = (int)(dx * 0.65);
-                            int stepY = (int)(dy * 0.65);
+                            int stepX = (int)(dx * 0.85);
+                            int stepY = (int)(dy * 0.85);
                             if (stepX == 0) stepX = Math.Sign(dx);
                             if (stepY == 0) stepY = Math.Sign(dy);
                             curX += stepX;
@@ -440,7 +440,7 @@ if (-not ("R9KAgent" -as [type])) {
                         }
                     }
                 } catch {}
-                Thread.Sleep(4);
+                Thread.Sleep(2);
             }
         }
 
@@ -454,13 +454,13 @@ if (-not ("R9KAgent" -as [type])) {
 
                     long now = sw.ElapsedMilliseconds;
                     bool moving = (now - lastMoveTick) < 250;
-                    int frameDelay = moving ? 33 : 66;
-                    long baseQuality = moving ? 40 : 55;
+                    int frameDelay = moving ? 20 : 66;
+                    long baseQuality = moving ? 30 : 55;
 
                     if (now - lastFrame < frameDelay) { Thread.Sleep(1); continue; }
                     lastFrame = now;
 
-                    byte[] jpeg = CaptureScreenJpeg(1280, baseQuality);
+                    byte[] jpeg = CaptureScreenJpeg(960, baseQuality);
                     if (jpeg == null || jpeg.Length == 0) { Thread.Sleep(2); continue; }
 
                     if (lastJpeg != null && lastJpeg.Length > 0) {
